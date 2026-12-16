@@ -6,6 +6,9 @@ public class FirstPersonCamera : MonoBehaviour
     public float xSensitivity;
     public float ySensitivity;
 
+    private float xRestriction = 90;
+    private float yRestriction = 180;
+
 
     public Transform orientation;
 
@@ -14,12 +17,16 @@ public class FirstPersonCamera : MonoBehaviour
 
     InputSystem_Actions playerInput;
 
+    private MoveCamera moveCamera;
+
     void Awake()
     {
         playerInput = new InputSystem_Actions();
 
         playerInput.Player.Look.started += OnLookAround;
         playerInput.Player.Look.performed += OnLookAround;
+
+        moveCamera = GetComponentInParent<MoveCamera>();
     }
 
     void OnEnable()
@@ -49,14 +56,29 @@ public class FirstPersonCamera : MonoBehaviour
         currentInput.x *= xSensitivity;
         currentInput.y *= ySensitivity;
 
-        print(currentInput);
+        //print(currentInput);
 
         yRotation += currentInput.x;
         xRotation -= currentInput.y;
 
-        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
+        xRotation = Mathf.Clamp(xRotation, -xRestriction, xRestriction);
+        yRotation = Mathf.Clamp(yRotation, -yRestriction, yRestriction);
 
         transform.rotation = Quaternion.Euler(xRotation, yRotation, 0);
         orientation.rotation = Quaternion.Euler(0, yRotation, 0);
+    }
+
+    public void EnterRestrictedMode(Transform _cameraPosition, float _xRestriction, float _yRestriction)
+    {
+        moveCamera.SetCameraPosition(_cameraPosition);
+        xRestriction = _xRestriction;
+        yRestriction = _yRestriction;
+    }
+
+    public void ExitRestrictedMode()
+    {
+        moveCamera.SetCameraPosition(moveCamera.playerCameraPosition);
+        xRestriction = 90;
+        yRestriction = 180;
     }
 }

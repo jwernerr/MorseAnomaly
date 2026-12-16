@@ -9,6 +9,7 @@ public class CharacterMovement : MonoBehaviour
     #region Variables
 
     [SerializeField] float speed = 1;
+    private bool canMove = true;
     private CharacterController controller;
     private InputSystem_Actions playerInput;
 
@@ -46,8 +47,15 @@ public class CharacterMovement : MonoBehaviour
 
     void Update()
     {
+        HandleGravity();
         HandleRotation();
-        controller.Move(moveDirection * Time.deltaTime * speed);
+
+        Vector3 finalMovement = moveDirection * speed;
+        finalMovement.y = currentMovement.y;
+        if (canMove)
+        {
+            controller.Move(finalMovement * Time.deltaTime);
+        }
     }
     #endregion
 
@@ -67,7 +75,8 @@ public class CharacterMovement : MonoBehaviour
 
     void HandleRotation()
     {
-        moveDirection = orientation.forward * currentMovementInput.y + orientation.right * currentMovementInput.x;
+        //moveDirection = orientation.forward * currentMovementInput.y + orientation.right * currentMovementInput.x;
+        moveDirection = orientation.forward * currentMovement.z + orientation.right * currentMovement.x;
         moveDirection.Normalize();
         /* Vector3 positionToLookAt;
 
@@ -83,9 +92,26 @@ public class CharacterMovement : MonoBehaviour
             transform.rotation = Quaternion.Slerp(currentRotation, targetRotation, rotationFactorPerFrame * Time.deltaTime);
         } */
 
+    }
 
+    void HandleGravity()
+    {
+        //print("is grounded: " + controller.isGrounded);
+        if (controller.isGrounded)
+        {
+            float groundedGravity = -.05f;
+            currentMovement.y = groundedGravity;
+        }
+        else
+        {
+            float gravity = -9.8f;
+            currentMovement.y += gravity;
+        }
+    }
 
-
+    public void ToggleMovement(bool isMovementOn)
+    {
+        canMove = isMovementOn;
     }
     #endregion
 }
